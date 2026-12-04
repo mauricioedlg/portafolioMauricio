@@ -158,11 +158,13 @@ h4 { font-size: 1rem; font-weight: 700; }
 .gallery-icon-button:disabled { opacity: .35; cursor: default; }
 .gallery-icon-button .icon { width: 1.35rem; height: 1.35rem; }
 .gallery-toolbar { display: grid; flex: none; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; gap: .75rem; padding-bottom: .75rem; }
+.project-gallery[data-gallery="app-finanzas"] .gallery-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
 .gallery-filter { display: grid; min-width: 0; gap: .35rem; }
 .gallery-filter label { color: var(--muted); font-size: .8rem; font-weight: 650; }
 .gallery-filter select { width: 100%; min-width: 0; min-height: 2.75rem; padding: .6rem 2rem .6rem .75rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); color: var(--ink); font: inherit; font-size: .875rem; text-overflow: ellipsis; cursor: pointer; }
 .gallery-position { padding-bottom: .65rem; color: var(--muted); font: 600 .8rem/1.5 var(--mono); white-space: nowrap; }
 .gallery-viewer { position: relative; width: 100%; min-height: 0; flex: none; aspect-ratio: var(--gallery-image-ratio, 16 / 9); border: 1px solid var(--line); border-radius: .7rem; background: #21070e; overflow: hidden; }
+.project-gallery[data-gallery="app-finanzas"] .gallery-viewer { max-height: 75vh; }
 .gallery-previous, .gallery-next { position: absolute; z-index: 1; top: 50%; transform: translateY(-50%); background: #480e1aeb; box-shadow: 0 .15rem .75rem #16020750; }
 .gallery-previous { left: .65rem; }
 .gallery-next { right: .65rem; }
@@ -202,7 +204,7 @@ h4 { font-size: 1rem; font-weight: 700; }
   .gallery-layout { gap: 1rem; padding: .85rem; }
   .gallery-toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; padding-bottom: .75rem; }
   .gallery-filter { grid-column: 1 / -1; grid-row: 1; }
-  .gallery-zoom { grid-column: 2; grid-row: 2; }
+  .gallery-filter ~ .gallery-zoom { grid-column: 2; grid-row: 2; }
   .gallery-position { align-self: center; padding-bottom: 0; font-size: .75rem; }
   .gallery-previous, .gallery-next { width: 2.75rem; height: 2.75rem; }
   .gallery-previous { left: .35rem; }

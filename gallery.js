@@ -65,10 +65,6 @@
   const zoom = galleryElement.querySelector('[data-gallery-zoom]');
   const figure = galleryElement.querySelector('.gallery-figure');
   const viewer = galleryElement.querySelector('.gallery-viewer');
-  const share = galleryElement.querySelector('[data-gallery-share]');
-  const shareFeedback = galleryElement.querySelector('.gallery-share-feedback');
-  const shareStatus = document.getElementById('gallery-share-status');
-  const shareUrl = document.getElementById('gallery-share-url');
   const allPhotos = modules.flatMap(module => module.photos.map(photo => ({
     ...photo, moduleId: module.id, moduleLabel: module.label
   })));
@@ -132,9 +128,10 @@
   }
 
   function applyFilter() {
-    visiblePhotos = filter.value === 'all'
+    const selectedModule = filter?.value ?? 'all';
+    visiblePhotos = selectedModule === 'all'
       ? allPhotos
-      : allPhotos.filter(photo => photo.moduleId === filter.value);
+      : allPhotos.filter(photo => photo.moduleId === selectedModule);
     const buttons = visiblePhotos.map((photo, index) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -158,14 +155,16 @@
     showPhoto(0);
   }
 
-  const options = [new Option(t('gallery.allPhotos', { total: allPhotos.length }, 'Todas las fotos ({total})'), 'all')];
-  modules.forEach(module => {
-    options.push(new Option(`${module.label} (${module.photos.length})`, module.id));
-  });
-  filter.replaceChildren(...options);
-  filter.value = 'all';
-  filter.disabled = false;
-  share.disabled = false;
+  if (filter) {
+    const options = [new Option(t('gallery.allPhotos', { total: allPhotos.length }, 'Todas las fotos ({total})'), 'all')];
+    modules.forEach(module => {
+      options.push(new Option(`${module.label} (${module.photos.length})`, module.id));
+    });
+    filter.replaceChildren(...options);
+    filter.value = 'all';
+    filter.disabled = false;
+    filter.addEventListener('change', applyFilter);
+  }
 
   const workflow = galleryElement.querySelector('.gallery-workflow');
   const steps = Array.isArray(gallery.workflow) ? gallery.workflow : [];
@@ -179,35 +178,41 @@
 
   image.addEventListener('load', updateImageStatus);
   image.addEventListener('error', updateImageStatus);
-  filter.addEventListener('change', applyFilter);
   previous.addEventListener('click', () => showPhoto(currentIndex - 1, true));
   next.addEventListener('click', () => showPhoto(currentIndex + 1, true));
   zoom.addEventListener('click', () => setZoom(zoom.getAttribute('aria-pressed') !== 'true'));
 
-  share.addEventListener('click', async () => {
-    const url = new URL(i18n?.localizeUrl ? i18n.localizeUrl(window.location.href) : window.location.href);
-    url.hash = '';
-    const localHint = url.protocol === 'file:'
-      ? t('gallery.shareLocalHint', {}, ' Este enlace es local. Para compartirlo con otras personas, abre tu portafolio publicado y copia el enlace desde allí.')
-      : '';
-    try {
-      await navigator.clipboard.writeText(url.href);
-      share.textContent = t('gallery.shareCopied', {}, 'Enlace copiado');
-      shareUrl.hidden = true;
-      shareStatus.textContent = t('gallery.shareCopiedStatus', {}, 'Enlace copiado.') + localHint;
-    } catch {
-      share.textContent = t('gallery.shareCopy', {}, 'Copiar enlace');
-      shareStatus.textContent = t('gallery.shareManualStatus', {}, 'Selecciona y copia el enlace del campo.') + localHint;
-      shareUrl.value = url.href;
-      shareUrl.hidden = false;
-    }
-    shareFeedback.hidden = false;
-    if (!shareUrl.hidden) {
-      shareUrl.focus({ preventScroll: true });
-      shareUrl.select();
-    }
-  });
-  shareUrl.addEventListener('click', () => shareUrl.select());
+  const share = galleryElement.querySelector('[data-gallery-share]');
+  if (share) {
+    const shareFeedback = galleryElement.querySelector('.gallery-share-feedback');
+    const shareStatus = document.getElementById('gallery-share-status');
+    const shareUrl = document.getElementById('gallery-share-url');
+    share.disabled = false;
+    share.addEventListener('click', async () => {
+      const url = new URL(i18n?.localizeUrl ? i18n.localizeUrl(window.location.href) : window.location.href);
+      url.hash = '';
+      const localHint = url.protocol === 'file:'
+        ? t('gallery.shareLocalHint', {}, ' Este enlace es local. Para compartirlo con otras personas, abre tu portafolio publicado y copia el enlace desde allí.')
+        : '';
+      try {
+        await navigator.clipboard.writeText(url.href);
+        share.textContent = t('gallery.shareCopied', {}, 'Enlace copiado');
+        shareUrl.hidden = true;
+        shareStatus.textContent = t('gallery.shareCopiedStatus', {}, 'Enlace copiado.') + localHint;
+      } catch {
+        share.textContent = t('gallery.shareCopy', {}, 'Copiar enlace');
+        shareStatus.textContent = t('gallery.shareManualStatus', {}, 'Selecciona y copia el enlace del campo.') + localHint;
+        shareUrl.value = url.href;
+        shareUrl.hidden = false;
+      }
+      shareFeedback.hidden = false;
+      if (!shareUrl.hidden) {
+        shareUrl.focus({ preventScroll: true });
+        shareUrl.select();
+      }
+    });
+    shareUrl.addEventListener('click', () => shareUrl.select());
+  }
 
   galleryElement.addEventListener('keydown', event => {
     // Arrow keys belong to the image viewer and thumbnails, not page navigation.
