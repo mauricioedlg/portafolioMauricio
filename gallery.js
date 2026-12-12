@@ -7,6 +7,29 @@
     ? i18n.t(key, vars, fallback)
     : fallback.replace(/\{(\w+)\}/g, (match, name) => vars[name] ?? match);
 
+  document.querySelectorAll('[data-project-carousel]').forEach(carousel => {
+    const slides = Array.from(carousel.querySelectorAll('.project-carousel-slide'));
+    const previous = carousel.querySelector('[data-project-previous]');
+    const next = carousel.querySelector('[data-project-next]');
+    const position = carousel.querySelector('[data-project-position]');
+    if (!slides.length || !previous || !next || !position) return;
+
+    let currentIndex = 0;
+    function showPhoto(index) {
+      currentIndex = (index + slides.length) % slides.length;
+      slides.forEach((slide, slideIndex) => { slide.hidden = slideIndex !== currentIndex; });
+      position.textContent = t('gallery.position', {
+        current: currentIndex + 1,
+        total: slides.length
+      }, 'Foto {current} de {total}');
+      previous.disabled = next.disabled = slides.length < 2;
+    }
+
+    previous.addEventListener('click', () => showPhoto(currentIndex - 1));
+    next.addEventListener('click', () => showPhoto(currentIndex + 1));
+    showPhoto(0);
+  });
+
   const galleryPages = {
     'react-native': 'proyecto-react-native.html',
     'refacciones': 'proyecto-refacciones.html',
